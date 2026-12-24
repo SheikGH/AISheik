@@ -1,0 +1,125 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Products</h1>
+      <p class="mt-1 text-sm text-slate-600">Create, edit, and remove catalog products.</p>
+    </div>
+    <a routerLink="/admin/products/new">
+      <app-ui-button>
+        <lucide-icon [img]="icons.Plus" [size]="16" />
+        New product
+      </app-ui-button>
+    </a>
+  </div>
+
+  <form class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:grid-cols-4" (submit)="$event.preventDefault()">
+    <label class="block lg:col-span-2">
+      <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Search</span>
+      <div class="relative">
+        <lucide-icon [img]="icons.Search" [size]="16" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          [formControl]="searchControl"
+          class="h-10 w-full rounded-md border border-slate-300 pr-3 pl-9 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+          placeholder="Search by name or description"
+        />
+      </div>
+    </label>
+    <label class="block">
+      <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Category</span>
+      <select [formControl]="categoryControl" class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20">
+        <option [ngValue]="null">All</option>
+        @for (category of categories(); track category.id) {
+          <option [ngValue]="category.id">{{ category.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="block">
+      <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Status</span>
+      <select [formControl]="activeControl" class="h-10 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20">
+        <option value="all">All</option>
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
+    </label>
+  </form>
+
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <app-ui-spinner label="Loading products" size="lg" />
+    </div>
+  } @else if (!result() || result()!.items.length === 0) {
+    <app-ui-empty-state
+      title="No products found"
+      description="Create a product or adjust filters."
+      actionLabel="New product"
+      actionLink="/admin/products/new"
+    />
+  } @else {
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+            <tr>
+              <th class="px-4 py-3 font-medium">Product</th>
+              <th class="px-4 py-3 font-medium">Category</th>
+              <th class="px-4 py-3 font-medium">Price</th>
+              <th class="px-4 py-3 font-medium">Stock</th>
+              <th class="px-4 py-3 font-medium">Status</th>
+              <th class="px-4 py-3 font-medium text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of result()!.items; track product.id) {
+              <tr class="border-t border-slate-100 hover:bg-slate-50">
+                <td class="px-4 py-3 font-medium text-slate-900">{{ product.name }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ product.categoryName || '—' }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ product.price | currency }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ product.stockQuantity }}</td>
+                <td class="px-4 py-3">
+                  <span
+                    class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium"
+                    [class]="product.isActive ? 'bg-teal-50 text-teal-800' : 'bg-slate-100 text-slate-600'"
+                  >
+                    {{ product.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex justify-end gap-2">
+                    <a [routerLink]="['/admin/products', product.id, 'edit']">
+                      <app-ui-button variant="secondary" size="sm">
+                        <lucide-icon [img]="icons.Pencil" [size]="14" />
+                        Edit
+                      </app-ui-button>
+                    </a>
+                    <app-ui-button variant="danger" size="sm" (click)="askDelete(product)">
+                      <lucide-icon [img]="icons.Trash2" [size]="14" />
+                      Delete
+                    </app-ui-button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <app-ui-pagination
+      [page]="result()!.page"
+      [totalPages]="result()!.totalPages"
+      [totalCount]="result()!.totalCount"
+      (pageChange)="onPageChange($event)"
+    />
+  }
+</div>
+
+<app-ui-confirm-dialog
+  [open]="!!deleteTarget()"
+  title="Delete product?"
+  [message]="deleteTarget() ? 'Delete ' + deleteTarget()!.name + ' permanently?' : ''"
+  confirmLabel="Delete"
+  [danger]="true"
+  (confirmed)="confirmDelete()"
+  (cancelled)="cancelDelete()"
+/>

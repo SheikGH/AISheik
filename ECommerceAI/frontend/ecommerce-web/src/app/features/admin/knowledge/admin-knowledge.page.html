@@ -1,0 +1,173 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">FAQ knowledge</h1>
+      <p class="mt-1 max-w-2xl text-sm text-slate-600">
+        View the Chroma FAQ index and run ingest / delete through the ASP.NET API. Your admin JWT
+        from login is sent automatically; no separate admin key is needed.
+      </p>
+    </div>
+    <app-ui-button variant="secondary" type="button" [disabled]="loading() || ingesting()" (click)="reload()">
+      <lucide-icon [img]="icons.RefreshCw" [size]="16" />
+      Refresh
+    </app-ui-button>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <app-ui-spinner label="Loading knowledge base" size="lg" />
+    </div>
+  } @else {
+    @if (loadError(); as err) {
+      <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ err }}</div>
+    }
+
+    @if (status(); as kb) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">Chroma</p>
+          <p class="mt-2 text-lg font-semibold text-slate-900">{{ kb.chroma_status }}</p>
+          <p class="mt-1 text-xs text-slate-500">{{ kb.collection }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">Documents</p>
+          <p class="mt-2 text-lg font-semibold text-slate-900">{{ kb.document_count }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">Chunks</p>
+          <p class="mt-2 text-lg font-semibold text-slate-900">{{ kb.chunk_count }}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">Embeddings</p>
+          <p class="mt-2 text-lg font-semibold text-slate-900">{{ kb.embedding_status }}</p>
+        </div>
+      </div>
+    }
+
+    <div class="flex flex-wrap gap-3">
+      <app-ui-button type="button" [disabled]="ingesting()" (click)="runIngest()">
+        <lucide-icon [img]="icons.BookOpen" [size]="16" />
+        {{ ingesting() ? 'Ingesting…' : 'Ingest FAQ folder' }}
+      </app-ui-button>
+    </div>
+
+    @if (lastReport(); as report) {
+      <section class="rounded-xl border border-slate-200 bg-white p-5 text-sm">
+        <h2 class="font-semibold text-slate-900">Last ingest report</h2>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div>
+            <p class="text-xs font-medium text-teal-800 uppercase">Added ({{ report.added.length }})</p>
+            <ul class="mt-1 space-y-0.5 text-slate-700">
+              @for (path of report.added; track path) {
+                <li>{{ path }}</li>
+              } @empty {
+                <li class="text-slate-400">None</li>
+              }
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-600 uppercase">Updated ({{ report.updated.length }})</p>
+            <ul class="mt-1 space-y-0.5 text-slate-700">
+              @for (path of report.updated; track path) {
+                <li>{{ path }}</li>
+              } @empty {
+                <li class="text-slate-400">None</li>
+              }
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-600 uppercase">Unchanged ({{ report.unchanged.length }})</p>
+            <ul class="mt-1 max-h-28 space-y-0.5 overflow-y-auto text-slate-700">
+              @for (path of report.unchanged; track path) {
+                <li>{{ path }}</li>
+              } @empty {
+                <li class="text-slate-400">None</li>
+              }
+            </ul>
+          </div>
+        </div>
+        @if (report.errors.length > 0) {
+          <div class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-red-800">
+            <p class="font-medium">Errors</p>
+            <ul class="mt-1 space-y-1">
+              @for (item of report.errors; track item.source_path + item.reason) {
+                <li>{{ item.source_path }} — {{ item.reason }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (report.stale.length > 0) {
+          <p class="mt-3 text-xs text-amber-800">
+            Stale index paths (removed from disk but may still need cleanup):
+            {{ report.stale.join(', ') }}
+          </p>
+        }
+      </section>
+    }
+
+    <section class="rounded-xl border border-slate-200 bg-white">
+      <div class="border-b border-slate-200 px-5 py-4">
+        <h2 class="font-semibold text-slate-900">Indexed FAQ files</h2>
+        <p class="mt-1 text-xs text-slate-500">
+          Delete removes Chroma chunks only — the markdown file on disk is kept.
+        </p>
+      </div>
+
+      @if (documents().length === 0) {
+        <div class="p-6">
+          <app-ui-empty-state
+            title="No FAQ documents indexed"
+            description="Run Ingest FAQ folder once the API and AI service are running and you are signed in as an admin."
+          />
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-left text-sm">
+            <thead class="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+              <tr>
+                <th class="px-5 py-3 font-medium">Source</th>
+                <th class="px-5 py-3 font-medium">Path</th>
+                <th class="px-5 py-3 font-medium">Chunks</th>
+                <th class="px-5 py-3 font-medium">Ingested</th>
+                <th class="px-5 py-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (doc of documents(); track doc.source_path) {
+                <tr class="border-t border-slate-100 hover:bg-slate-50">
+                  <td class="px-5 py-3 font-medium text-slate-900">{{ doc.source }}</td>
+                  <td class="px-5 py-3 text-slate-600">{{ doc.source_path }}</td>
+                  <td class="px-5 py-3 text-slate-700">{{ doc.chunk_count }}</td>
+                  <td class="px-5 py-3 text-slate-600">{{ doc.ingested_at | date: 'medium' }}</td>
+                  <td class="px-5 py-3 text-right">
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm text-red-700 hover:bg-red-50"
+                      [disabled]="deleting()"
+                      (click)="askDelete(doc)"
+                    >
+                      <lucide-icon [img]="icons.Trash2" [size]="14" />
+                      Delete index
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>
+
+@if (deleteTarget(); as target) {
+  <app-ui-confirm-dialog
+    [open]="true"
+    title="Remove FAQ chunks?"
+    [message]="'Delete indexed chunks for ' + target.source_path + '? The file on disk will not be deleted.'"
+    confirmLabel="Delete index"
+    [danger]="true"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}

@@ -1,0 +1,21 @@
+# Local HTTPS for https://localhost:8443.
+# Compose publishes container port 443 as 127.0.0.1:8443.
+# The certificate name is localhost. The CA is stored in Caddy's /data volume.
+
+localhost {
+	tls internal
+
+	handle /api/* {
+		reverse_proxy api:8080 {
+			# Replace any client-supplied chain with the address that reached Caddy.
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto https
+		}
+	}
+
+	handle {
+		root * /srv/www
+		try_files {path} /index.html
+		file_server
+	}
+}

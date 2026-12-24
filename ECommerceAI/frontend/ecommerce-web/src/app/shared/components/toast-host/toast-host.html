@@ -1,0 +1,11 @@
+<div class="pointer-events-none fixed top-4 right-4 z-[60] flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0">
+  @for (item of notifications.notifications(); track item.id) {
+    <div class="pointer-events-auto">
+      <app-ui-alert
+        [tone]="item.tone"
+        [message]="item.message"
+        (dismissed)="notifications.dismiss(item.id)"
+      />
+    </div>
+  }
+</div>

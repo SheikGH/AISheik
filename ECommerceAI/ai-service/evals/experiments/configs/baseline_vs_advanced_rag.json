@@ -1,0 +1,39 @@
+{
+  "name": "baseline_vs_advanced_rag",
+  "description": "Compare vector-only Baseline RAG with Advanced RAG (query rewrite + hybrid BM25 + rerank) on rag_advanced_dev.",
+  "dataset": "rag_advanced_dev",
+  "compare": "retrieval_and_answer_quality",
+  "metric_keys": [
+    "retrieval_relevance",
+    "context_precision",
+    "context_recall",
+    "context_relevance",
+    "answer_faithfulness",
+    "answer_correctness",
+    "source_attribution"
+  ],
+  "variants": [
+    {
+      "id": "baseline",
+      "label": "Baseline RAG (vector only)",
+      "fixture_file": "rag_advanced_baseline_predictions.jsonl",
+      "settings": {
+        "prediction_mode": "fixture",
+        "rewrite_query": false,
+        "use_hybrid": false,
+        "use_rerank": false
+      }
+    },
+    {
+      "id": "advanced",
+      "label": "Advanced RAG (rewrite + hybrid + rerank)",
+      "fixture_file": "rag_advanced_predictions.jsonl",
+      "settings": {
+        "prediction_mode": "fixture",
+        "rewrite_query": true,
+        "use_hybrid": true,
+        "use_rerank": true
+      }
+    }
+  ]
+}

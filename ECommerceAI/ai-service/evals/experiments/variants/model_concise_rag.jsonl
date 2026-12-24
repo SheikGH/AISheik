@@ -1,0 +1,10 @@
+{"question": "How long does standard shipping take?", "answer": "A few business days.", "sources": [{"source": "shipping-faq.md"}], "context_text": "Standard shipping takes 3 to 5 business days inside the country."}
+{"question": "Do you offer express shipping?", "answer": "Yes, faster shipping exists.", "sources": [{"source": "shipping-faq.md"}], "context_text": "Express shipping takes 1 to 2 business days and is offered at checkout."}
+{"question": "Can I ship an order outside the country?", "answer": "Only inside the country.", "sources": [{"source": "shipping-faq.md"}], "context_text": "International shipping is not available yet."}
+{"question": "How do I return a product?", "answer": "Start a return in orders.", "sources": [{"source": "returns-refunds-faq.md"}], "context_text": "Open My Orders and submit a return request if eligible."}
+{"question": "Can I return a damaged product?", "answer": "Yes, request a return.", "sources": [{"source": "returns-refunds-faq.md"}], "context_text": "Submit a return request with supporting information."}
+{"question": "How can I track my order?", "answer": "Track it in orders.", "sources": [{"source": "orders-faq.md"}], "context_text": "Open My Orders, select your order, and click Track Order."}
+{"question": "How do I reset my password?", "answer": "Use password reset.", "sources": [{"source": "account-faq.md"}], "context_text": "Use Forgot Password on the login page."}
+{"question": "Which payment methods are supported?", "answer": "See checkout options.", "sources": [{"source": "payments-faq.md"}], "context_text": "Available methods are displayed during checkout."}
+{"question": "What products do you sell?", "answer": "Many product types.", "sources": [{"source": "general-faq.md"}], "context_text": "We sell electronics, mobile accessories, computers, home appliances, fashion, and lifestyle products."}
+{"question": "Do you sell tickets to the moon?", "answer": "I could not find this in our FAQ documents. Please contact support for help.", "sources": [], "context_text": ""}

@@ -1,0 +1,29 @@
+{
+  "name": "prompt_general_v1_vs_v2",
+  "description": "Compare two general-assistant prompt styles on chat_dev using offline fixtures. Does not change production prompts.",
+  "dataset": "chat_dev",
+  "compare": "prompt",
+  "metric_keys": ["answer_correctness", "answer_faithfulness", "route_match"],
+  "variants": [
+    {
+      "id": "prompt_v1_strict",
+      "label": "Strict no-invention prompt",
+      "kind": "prompt",
+      "fixture_file": "prompt_general_v1.jsonl",
+      "settings": {
+        "prompt_version": "v1_strict",
+        "notes": "Matches the current production shopping assistant tone: refuse invented catalog facts."
+      }
+    },
+    {
+      "id": "prompt_v2_brief",
+      "label": "Shorter prompt style",
+      "kind": "prompt",
+      "fixture_file": "prompt_general_v2.jsonl",
+      "settings": {
+        "prompt_version": "v2_brief",
+        "notes": "Shorter answers; may miss required phrases on policy questions in fixtures."
+      }
+    }
+  ]
+}

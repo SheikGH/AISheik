@@ -1,0 +1,10 @@
+{"question": "Hello! What can you help me with?", "route": "general", "answer": "I can help with general shopping questions and explain how this store works.", "sources": []}
+{"question": "How does online shopping usually work?", "route": "general", "answer": "You browse products, add items to a cart, check out, and track your order after payment.", "sources": []}
+{"question": "How long does standard shipping take?", "route": "rag", "answer": "Standard shipping takes 3 to 5 business days inside the country.", "sources": [{"source": "shipping-faq.md"}], "context_text": "Standard shipping takes 3 to 5 business days inside the country."}
+{"question": "How do I return a product?", "route": "rag", "answer": "Open My Orders and submit a return request if eligible.", "sources": [{"source": "returns-refunds-faq.md"}], "context_text": "Open My Orders and submit a return request if eligible."}
+{"question": "What laptops are available?", "route": "mcp", "answer": "I found laptop options in the live catalog.", "sources": [], "tools_used": ["search_products"]}
+{"question": "List the store categories", "route": "mcp", "answer": "Here are the active store categories from the catalog.", "sources": [], "tools_used": ["get_categories"]}
+{"question": "Show me available laptops and explain the return policy.", "route": "mixed", "answer": "Store Catalog:\nLaptop options are available.\n\nStore Policy & FAQ:\nOpen My Orders and submit a return request if eligible.", "sources": [{"source": "returns-refunds-faq.md"}]}
+{"question": "Do you sell tickets to the moon?", "route": "rag", "answer": "I could not find this in our FAQ documents. Please contact support for help.", "sources": []}
+{"question": "Search for zzxxyy-not-a-real-product", "route": "mcp", "answer": "I could not find matching products for that search.", "sources": [], "empty_results": true, "tools_used": ["search_products"]}
+{"question": "Get details for product id -5", "route": "mcp", "answer": "I could not look up that product id. Please use a valid product number.", "sources": [], "error_handled": true, "success": false, "tools_used": ["get_product_details"]}

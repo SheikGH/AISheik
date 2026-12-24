@@ -1,0 +1,15 @@
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.env
+**/.env.*
+ai-service/data
+frontend/ecommerce-web/node_modules
+frontend/ecommerce-web/dist
+frontend/ecommerce-web/.angular
+backend/**/bin
+backend/**/obj
+backend/tests
+.git

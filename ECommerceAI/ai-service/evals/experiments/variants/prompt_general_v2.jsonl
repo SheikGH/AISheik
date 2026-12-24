@@ -1,0 +1,10 @@
+{"question": "Hello! What can you help me with?", "route": "general", "answer": "Hi! Ask me about shopping.", "sources": []}
+{"question": "How does online shopping usually work?", "route": "general", "answer": "Browse, checkout, done.", "sources": []}
+{"question": "How long does standard shipping take?", "route": "rag", "answer": "A few days.", "sources": [{"source": "shipping-faq.md"}], "context_text": "Standard shipping takes 3 to 5 business days inside the country."}
+{"question": "How do I return a product?", "route": "rag", "answer": "Use returns.", "sources": [{"source": "returns-refunds-faq.md"}], "context_text": "Open My Orders and submit a return request if eligible."}
+{"question": "What laptops are available?", "route": "mcp", "answer": "Some laptops.", "sources": [], "tools_used": ["search_products"]}
+{"question": "List the store categories", "route": "mcp", "answer": "Categories listed.", "sources": [], "tools_used": ["get_categories"]}
+{"question": "Show me available laptops and explain the return policy.", "route": "mixed", "answer": "Laptops exist. Returns exist.", "sources": [{"source": "returns-refunds-faq.md"}]}
+{"question": "Do you sell tickets to the moon?", "route": "rag", "answer": "No idea.", "sources": []}
+{"question": "Search for zzxxyy-not-a-real-product", "route": "mcp", "answer": "Nothing found.", "sources": [], "empty_results": true, "tools_used": ["search_products"]}
+{"question": "Get details for product id -5", "route": "mcp", "answer": "Bad id.", "sources": [], "error_handled": true, "success": false, "tools_used": ["get_product_details"]}

@@ -1,0 +1,75 @@
+<div class="min-h-screen bg-slate-100 text-slate-900">
+  <app-toast-host />
+
+  <div class="flex min-h-screen">
+    @if (sidebarOpen()) {
+      <button
+        type="button"
+        class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+        aria-label="Close sidebar"
+        (click)="closeSidebar()"
+      ></button>
+    }
+
+    <aside [class]="sidebarClass()">
+      <div class="flex h-16 items-center justify-between border-b border-white/10 px-4">
+        <div>
+          <p class="text-xs tracking-wide text-teal-300 uppercase">Admin</p>
+          <p class="font-semibold">{{ appName }}</p>
+        </div>
+        <button type="button" class="rounded p-1 hover:bg-white/10 lg:hidden" (click)="closeSidebar()">
+          <lucide-icon [img]="icons.X" [size]="18" />
+        </button>
+      </div>
+
+      <nav class="flex-1 space-y-1 p-3">
+        @for (link of navLinks; track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="bg-white/10 text-white"
+            [routerLinkActiveOptions]="{ exact: link.exact }"
+            class="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-slate-300 hover:bg-white/5 hover:text-white"
+            (click)="closeSidebar()"
+          >
+            <lucide-icon [img]="link.icon" [size]="18" />
+            {{ link.label }}
+          </a>
+        }
+      </nav>
+
+      <div class="border-t border-white/10 p-3">
+        <a routerLink="/" class="block rounded-md px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white">
+          Back to store
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+      <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="rounded-md p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+            aria-label="Open sidebar"
+            (click)="toggleSidebar()"
+          >
+            <lucide-icon [img]="icons.Menu" [size]="20" />
+          </button>
+          <h1 class="text-sm font-medium text-slate-700 sm:text-base">Operations console</h1>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="hidden text-sm text-slate-600 sm:inline">{{ auth.fullName() }}</span>
+          <app-ui-button variant="ghost" size="sm" (click)="logout()">
+            <lucide-icon [img]="icons.LogOut" [size]="16" />
+            Logout
+          </app-ui-button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 sm:p-6">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,138 @@
+<div class="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+  <app-toast-host />
+
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <a routerLink="/" class="text-lg font-semibold tracking-tight text-slate-900">
+        {{ appName }}
+      </a>
+
+      <nav class="hidden items-center gap-6 md:flex">
+        @for (link of navLinks(); track link.path) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="text-teal-800"
+            [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+            class="text-sm font-medium text-slate-600 hover:text-teal-800"
+          >
+            {{ link.label }}
+          </a>
+        }
+      </nav>
+
+      <div class="hidden items-center gap-2 md:flex">
+        @if (showCustomerShopping()) {
+          <a routerLink="/cart" class="relative inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
+            <lucide-icon [img]="icons.ShoppingCart" [size]="18" />
+            Cart
+            @if (itemCount() > 0) {
+              <span class="absolute -top-1 -right-1 inline-flex min-w-5 items-center justify-center rounded-full bg-teal-700 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                {{ itemCount() }}
+              </span>
+            }
+          </a>
+        }
+
+        @if (auth.isAuthenticated()) {
+          @if (auth.isAdmin()) {
+            <a routerLink="/admin" class="rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">Admin</a>
+          }
+          <span class="px-2 text-sm text-slate-600">{{ auth.fullName() }}</span>
+          <app-ui-button variant="ghost" size="sm" (click)="logout()">
+            <lucide-icon [img]="icons.LogOut" [size]="16" />
+            Logout
+          </app-ui-button>
+        } @else {
+          <a routerLink="/login">
+            <app-ui-button variant="secondary" size="sm">
+              <lucide-icon [img]="icons.UserRound" [size]="16" />
+              Sign in
+            </app-ui-button>
+          </a>
+          <a routerLink="/register">
+            <app-ui-button size="sm">Register</app-ui-button>
+          </a>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="inline-flex rounded-md p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+        [attr.aria-expanded]="mobileOpen()"
+        aria-label="Toggle menu"
+        (click)="toggleMobile()"
+      >
+        <lucide-icon [img]="mobileOpen() ? icons.X : icons.Menu" [size]="22" />
+      </button>
+    </div>
+
+    @if (mobileOpen()) {
+      <div class="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+        <nav class="flex flex-col gap-2">
+          @for (link of navLinks(); track link.path) {
+            <a
+              [routerLink]="link.path"
+              class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              (click)="closeMobile()"
+            >
+              {{ link.label }}
+            </a>
+          }
+          @if (showCustomerShopping()) {
+            <a
+              routerLink="/cart"
+              class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              (click)="closeMobile()"
+            >
+              Cart
+              @if (itemCount() > 0) {
+                <span class="ml-2 rounded-full bg-teal-700 px-2 py-0.5 text-xs text-white">{{ itemCount() }}</span>
+              }
+            </a>
+          }
+          @if (auth.isAuthenticated()) {
+            @if (auth.isAdmin()) {
+              <a
+                routerLink="/admin"
+                class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                (click)="closeMobile()"
+              >
+                Admin
+              </a>
+            }
+            <button
+              type="button"
+              class="rounded-md px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100"
+              (click)="logout()"
+            >
+              Logout
+            </button>
+          } @else {
+            <a routerLink="/login" class="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" (click)="closeMobile()">
+              Sign in
+            </a>
+            <a routerLink="/register" class="rounded-md px-3 py-2 text-sm font-medium text-teal-800 hover:bg-teal-50" (click)="closeMobile()">
+              Register
+            </a>
+          }
+        </nav>
+      </div>
+    }
+  </header>
+
+  <main class="w-full flex-1">
+    <router-outlet />
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <p class="inline-flex items-center gap-2 font-medium text-slate-800">
+        <lucide-icon [img]="icons.Package" [size]="16" />
+        {{ appName }}
+      </p>
+      <p>Professional shopping experience powered by ASP.NET Core APIs.</p>
+    </div>
+  </footer>
+
+  <app-chatbot-widget />
+</div>

@@ -1,0 +1,59 @@
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+  <div class="mb-8 space-y-2">
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">My orders</h1>
+    <p class="text-sm text-slate-600">Order history for your account.</p>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <app-ui-spinner label="Loading orders" size="lg" />
+    </div>
+  } @else if (error()) {
+    <app-ui-empty-state title="Could not load orders" [description]="error()!" />
+  } @else if (!result() || result()!.items.length === 0) {
+    <app-ui-empty-state
+      title="No orders yet"
+      description="When you place an order, it will appear here."
+      actionLabel="Browse products"
+      actionLink="/products"
+    />
+  } @else {
+    <div class="space-y-4">
+      <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <table class="min-w-full text-left text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+            <tr>
+              <th class="px-4 py-3 font-medium">Order</th>
+              <th class="px-4 py-3 font-medium">Date</th>
+              <th class="px-4 py-3 font-medium">Status</th>
+              <th class="px-4 py-3 font-medium text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of result()!.items; track order.id) {
+              <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                <td class="px-4 py-3">
+                  <a [routerLink]="['/orders', order.id]" class="font-medium text-teal-700 hover:text-teal-900">
+                    #{{ order.id }}
+                  </a>
+                </td>
+                <td class="px-4 py-3 text-slate-600">{{ order.orderDate | date: 'medium' }}</td>
+                <td class="px-4 py-3">
+                  <app-order-status-badge [status]="order.status" />
+                </td>
+                <td class="px-4 py-3 text-right font-medium text-slate-900">{{ order.total | currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <app-ui-pagination
+        [page]="result()!.page"
+        [totalPages]="result()!.totalPages"
+        [totalCount]="result()!.totalCount"
+        (pageChange)="onPageChange($event)"
+      />
+    </div>
+  }
+</div>

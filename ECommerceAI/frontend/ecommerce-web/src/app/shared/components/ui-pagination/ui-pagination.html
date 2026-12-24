@@ -1,0 +1,20 @@
+@if (totalPages > 1) {
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm text-slate-600">
+      Page {{ page }} of {{ totalPages }}
+      @if (totalCount !== null) {
+        <span class="text-slate-400">· {{ totalCount }} items</span>
+      }
+    </p>
+    <div class="flex items-center gap-2">
+      <app-ui-button variant="secondary" size="sm" [disabled]="!canGoPrev" (click)="go(page - 1)">
+        <lucide-icon [img]="icons.ChevronLeft" [size]="16" />
+        Prev
+      </app-ui-button>
+      <app-ui-button variant="secondary" size="sm" [disabled]="!canGoNext" (click)="go(page + 1)">
+        Next
+        <lucide-icon [img]="icons.ChevronRight" [size]="16" />
+      </app-ui-button>
+    </div>
+  </div>
+}

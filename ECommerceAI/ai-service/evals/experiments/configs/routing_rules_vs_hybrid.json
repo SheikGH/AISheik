@@ -1,0 +1,28 @@
+{
+  "name": "routing_rules_vs_hybrid",
+  "description": "Compare rules-only routing vs hybrid (rules + LLM fallback labels). Rules-only runs locally without Ollama. Hybrid uses fixture routes that match human labels.",
+  "dataset": "router_dev",
+  "compare": "routing",
+  "metric_keys": ["router_route_accuracy"],
+  "variants": [
+    {
+      "id": "rules_only",
+      "label": "Keyword rules only (LANGGRAPH_LLM_ROUTING=false)",
+      "kind": "routing",
+      "settings": {
+        "llm_routing": false,
+        "prediction_mode": "rules_only"
+      }
+    },
+    {
+      "id": "hybrid_fixture",
+      "label": "Hybrid routing fixture (labelled routes)",
+      "kind": "routing",
+      "fixture_file": "routing_hybrid_router.jsonl",
+      "settings": {
+        "llm_routing": true,
+        "prediction_mode": "fixture"
+      }
+    }
+  ]
+}

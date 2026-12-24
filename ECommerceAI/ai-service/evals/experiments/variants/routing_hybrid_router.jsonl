@@ -1,0 +1,8 @@
+{"question": "If my package arrives broken, what happens next?", "route": "rag"}
+{"question": "How long until my parcel reaches my front door?", "route": "rag"}
+{"question": "Can I get my money back after I cancel?", "route": "rag"}
+{"question": "What gadgets do you have under 500 dollars?", "route": "mcp"}
+{"question": "Can you list the departments in your store?", "route": "mcp"}
+{"question": "I want something for music, and what happens when something arrives broken?", "route": "mixed"}
+{"question": "Who are you and what can you help me with today?", "route": "general"}
+{"question": "Good morning, I hope your day is going well.", "route": "general"}

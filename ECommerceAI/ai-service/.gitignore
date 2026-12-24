@@ -1,0 +1,37 @@
+# RAG vector database (rebuilt from ai-resources, not committed)
+data/
+
+# Generated experiment reports (Phase F)
+evals/experiments/results/
+
+# Local secrets / env
+.env
+.env.local
+.env.*.local
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

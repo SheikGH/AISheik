@@ -1,0 +1,14 @@
+<div [class]="containerClass()" role="status">
+  <lucide-icon [img]="icon()" [size]="18" class="mt-0.5 shrink-0" />
+  <p class="flex-1 leading-5">{{ message }}</p>
+  @if (dismissible) {
+    <button
+      type="button"
+      class="rounded p-1 text-current/70 hover:bg-black/5 hover:text-current"
+      aria-label="Dismiss notification"
+      (click)="dismissed.emit()"
+    >
+      <lucide-icon [img]="icons.X" [size]="16" />
+    </button>
+  }
+</div>

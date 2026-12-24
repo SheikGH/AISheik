@@ -1,0 +1,80 @@
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+  <div class="mb-8 space-y-2">
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Products</h1>
+    <p class="text-sm text-slate-600">Search and filter the active catalog.</p>
+  </div>
+
+  <form class="mb-8 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4" (submit)="$event.preventDefault()">
+    <label class="block sm:col-span-2">
+      <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Search</span>
+      <div class="relative">
+        <lucide-icon [img]="Search" [size]="16" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          [formControl]="searchControl"
+          placeholder="Search products"
+          class="h-10 w-full rounded-md border border-slate-300 bg-white pr-3 pl-9 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+        />
+      </div>
+    </label>
+
+    <label class="block">
+      <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Category</span>
+      <select
+        [formControl]="categoryControl"
+        class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+      >
+        <option [ngValue]="null">All categories</option>
+        @for (category of categories(); track category.id) {
+          <option [ngValue]="category.id">{{ category.name }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="block">
+      <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Sort (page)</span>
+      <select
+        [formControl]="sortControl"
+        class="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+      >
+        <option value="name">Name (API default)</option>
+        <option value="priceAsc">Price: low to high</option>
+        <option value="priceDesc">Price: high to low</option>
+      </select>
+    </label>
+  </form>
+
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <app-ui-spinner label="Loading products" size="lg" />
+    </div>
+  } @else if (error()) {
+    <app-ui-empty-state title="Could not load products" [description]="error()!" />
+  } @else if (!result() || result()!.items.length === 0) {
+    <div class="space-y-4">
+      <app-ui-empty-state
+        title="No products found"
+        description="Try a different search term or category."
+      />
+      <div class="flex justify-center">
+        <button
+          type="button"
+          class="text-sm font-medium text-teal-700 hover:text-teal-900"
+          (click)="clearFilters()"
+        >
+          Clear filters
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="space-y-6">
+      <app-product-grid [products]="sortedProducts()" />
+      <app-ui-pagination
+        [page]="result()!.page"
+        [totalPages]="result()!.totalPages"
+        [totalCount]="result()!.totalCount"
+        (pageChange)="onPageChange($event)"
+      />
+    </div>
+  }
+</div>

@@ -1,0 +1,65 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Orders</h1>
+      <p class="mt-1 text-sm text-slate-600">Review and update order status.</p>
+    </div>
+    <label class="block">
+      <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Status</span>
+      <select
+        [formControl]="statusControl"
+        class="h-10 min-w-44 rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+      >
+        @for (status of statusOptions; track status) {
+          <option [value]="status">{{ status === 'all' ? 'All statuses' : status }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <app-ui-spinner label="Loading orders" size="lg" />
+    </div>
+  } @else if (!result() || result()!.items.length === 0) {
+    <app-ui-empty-state title="No orders found" description="Orders will appear here after customers check out." />
+  } @else {
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+          <thead class="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+            <tr>
+              <th class="px-4 py-3 font-medium">Order</th>
+              <th class="px-4 py-3 font-medium">Customer</th>
+              <th class="px-4 py-3 font-medium">Date</th>
+              <th class="px-4 py-3 font-medium">Status</th>
+              <th class="px-4 py-3 font-medium text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of result()!.items; track order.id) {
+              <tr class="border-t border-slate-100 hover:bg-slate-50">
+                <td class="px-4 py-3">
+                  <a [routerLink]="['/admin/orders', order.id]" class="font-medium text-teal-700 hover:text-teal-900">
+                    #{{ order.id }}
+                  </a>
+                </td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-600">{{ order.customerId }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ order.orderDate | date: 'medium' }}</td>
+                <td class="px-4 py-3"><app-order-status-badge [status]="order.status" /></td>
+                <td class="px-4 py-3 text-right font-medium">{{ order.total | currency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <app-ui-pagination
+      [page]="result()!.page"
+      [totalPages]="result()!.totalPages"
+      [totalCount]="result()!.totalCount"
+      (pageChange)="onPageChange($event)"
+    />
+  }
+</div>

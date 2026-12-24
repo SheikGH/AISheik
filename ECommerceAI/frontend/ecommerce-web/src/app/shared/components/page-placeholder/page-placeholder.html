@@ -1,0 +1,11 @@
+<section class="space-y-3">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ title }}</h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-600">{{ description }}</p>
+  </div>
+  @if (phaseHint) {
+    <p class="inline-flex rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800">
+      {{ phaseHint }}
+    </p>
+  }
+</section>

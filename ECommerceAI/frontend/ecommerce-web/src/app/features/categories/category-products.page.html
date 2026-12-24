@@ -1,0 +1,41 @@
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+  @if (loading()) {
+    <div class="flex justify-center py-20">
+      <app-ui-spinner label="Loading category" size="lg" />
+    </div>
+  } @else if (error() || !category()) {
+    <app-ui-empty-state
+      title="Category unavailable"
+      [description]="error() || 'This category could not be found.'"
+      actionLabel="Browse products"
+      actionLink="/products"
+    />
+  } @else {
+    <div class="mb-8 space-y-2">
+      <p class="text-xs font-semibold tracking-wide text-teal-700 uppercase">Category</p>
+      <h1 class="text-3xl font-semibold tracking-tight text-slate-900">{{ category()!.name }}</h1>
+      <p class="max-w-2xl text-sm text-slate-600">
+        {{ category()!.description || 'Active products in this category.' }}
+      </p>
+    </div>
+
+    @if (!result() || result()!.items.length === 0) {
+      <app-ui-empty-state
+        title="No products in this category"
+        description="Try another category or browse the full catalog."
+        actionLabel="All products"
+        actionLink="/products"
+      />
+    } @else {
+      <div class="space-y-6">
+        <app-product-grid [products]="result()!.items" />
+        <app-ui-pagination
+          [page]="result()!.page"
+          [totalPages]="result()!.totalPages"
+          [totalCount]="result()!.totalCount"
+          (pageChange)="onPageChange($event)"
+        />
+      </div>
+    }
+  }
+</div>

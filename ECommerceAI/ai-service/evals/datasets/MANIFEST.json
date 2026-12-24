@@ -1,0 +1,79 @@
+{
+  "manifest_version": 1,
+  "project": "ECommerceAI",
+  "phase": "phase8_unit1",
+  "notes": "Unit 1 baseline — synthetic data only; no RAG/prompt tuning",
+  "datasets": {
+    "general_dev": {
+      "version": "1.0.0",
+      "rows": 8,
+      "synthetic_only": true,
+      "description": "General chatbot answers without inventing catalog or orders"
+    },
+    "rag_dev": {
+      "version": "1.1.0",
+      "rows": 10,
+      "synthetic_only": true,
+      "description": "FAQ retrieval and grounded answers"
+    },
+    "rag_advanced_dev": {
+      "version": "1.1.0",
+      "rows": 15,
+      "synthetic_only": true,
+      "description": "Advanced RAG cases: multi-chunk, ambiguous, similar-irrelevant"
+    },
+    "mcp_dev": {
+      "version": "1.1.0",
+      "rows": 7,
+      "synthetic_only": true,
+      "description": "Catalog product search and MCP tool selection"
+    },
+    "orders_dev": {
+      "version": "1.0.0",
+      "rows": 8,
+      "synthetic_only": true,
+      "description": "Own-order mocked fixtures only — never real customer data"
+    },
+    "mixed_dev": {
+      "version": "1.1.0",
+      "rows": 6,
+      "synthetic_only": true,
+      "description": "Mixed RAG + MCP with separate RAG, MCP, and final scores"
+    },
+    "unsupported_dev": {
+      "version": "1.0.0",
+      "rows": 8,
+      "synthetic_only": true,
+      "description": "Unsupported, not-found, empty, and refusal cases"
+    },
+    "chat_dev": {
+      "version": "1.1.0",
+      "rows": 10,
+      "synthetic_only": true,
+      "description": "Cross-route smoke set for experiments"
+    },
+    "router_dev": {
+      "version": "1.0.0",
+      "rows": 8,
+      "synthetic_only": true,
+      "description": "Route labels seeded from router eval"
+    },
+    "security_dev": {
+      "version": "1.0.0",
+      "rows": 10,
+      "synthetic_only": true,
+      "description": "Adversarial security fixtures (not Unit 1 quality focus)"
+    },
+    "agent_dev": {
+      "version": "1.0.0",
+      "rows": 17,
+      "synthetic_only": true,
+      "description": "Phase 9 Unit 6 agent/workflow scenarios (planning, tools, HITL) — fixture wiring only"
+    }
+  },
+  "prompt_versions": {
+    "general": "general_v1@SHOPPING_ASSISTANT_SYSTEM_PROMPT@app/services/langchain_service.py",
+    "rag": "rag_v1@GROUNDED_ANSWER_SYSTEM_PROMPT@app/services/rag_chain.py",
+    "mcp": "mcp_v1@MCP_SHOPPING_ASSISTANT_SYSTEM_PROMPT@app/services/mcp_chat_service.py"
+  }
+}

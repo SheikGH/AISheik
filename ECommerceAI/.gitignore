@@ -1,0 +1,31 @@
+# Deployment secrets. The *.env.example templates stay committable.
+deploy/.env
+deploy/env/*.env
+!deploy/env/*.env.example
+
+# Cursor / agent rules used only as local reference
+.cursor/
+*.mdc
+dev.ps1
+
+# Phase-by-phase and learning notes (keep on disk, not on GitHub)
+docs/
+ai-service/docs/
+backend/Documentation/
+frontend/ecommerce-web/Documentation/
+frontend/ecommerce-web/CHANGELOG.md
+frontend/ecommerce-web/DECISIONS.md
+frontend/ecommerce-web/KNOWN-ISSUES.md
+ai-service/evals/baselines/
+ai-service/evals/HUMAN_REVIEW.md
+
+# Office drafts and Word lock files
+*.docx
+~$*
+
+# .NET build / IDE output
+backend/**/bin/
+backend/**/obj/
+backend/.vs/
+backend/**/*.user
+backend/**/*.suo

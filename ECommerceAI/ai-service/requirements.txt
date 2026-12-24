@@ -1,0 +1,48 @@
+# Runtime
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+# pydantic 2.14.4 is required by chromadb 1.5.9 (Phase B). Existing tests pass with it.
+pydantic==2.14.4
+httpx==0.28.1
+python-dotenv==1.0.1
+# Internal JWT validation (ASP.NET Core → AI service). PyJWT is the lightweight verifier.
+PyJWT==2.10.1
+
+# LangChain
+langchain==1.5.2
+langchain-ollama==1.2.0
+langchain-core==1.8.5
+langchain-text-splitters==1.2.0
+langchain-chroma==1.2.0
+
+# LangSmith observability (pinned explicitly; was previously only transitive via langchain-core)
+# Compatible with langchain-core 1.8.5 which requires langsmith>=0.14.9,<1.0.0
+langsmith==0.16.5
+
+# LangGraph (stateful workflow orchestration)
+# Pinned to the exact versions compatible with langchain 1.5.2 / langchain-core 1.8.5
+langgraph==1.2.25
+langgraph-checkpoint==4.3.2
+langgraph-prebuilt==1.1.3
+# Durable SQLite checkpointer (requires langgraph-checkpoint>=4.3.1,<5.0.0 — matches 4.3.2)
+langgraph-checkpoint-sqlite==3.1.3
+# Opt-in Postgres checkpointer for multi-instance (same langgraph-checkpoint range)
+langgraph-checkpoint-postgres==3.2.1
+psycopg[binary]==3.2.9
+psycopg-pool==3.2.6
+
+# MCP client & LangChain adapter (Phase E)
+# mcp 1.30.0 is pinned to match langchain-mcp-adapters 0.3.2 and preserve fastapi 0.115.6 / starlette 0.41.3
+mcp==1.30.0
+langchain-mcp-adapters==0.3.2
+
+# Vector database (RAG): persistent ChromaDB stored under data/chroma/
+chromadb==1.5.9
+
+# Hybrid retrieval (Advanced RAG): BM25 keyword ranking fused with vector search
+# rank-bm25 0.2.2 is the latest on PyPI; depends only on numpy (already installed via chromadb)
+rank-bm25==0.2.2
+
+# Testing
+pytest==8.3.4
+pytest-asyncio==0.25.0

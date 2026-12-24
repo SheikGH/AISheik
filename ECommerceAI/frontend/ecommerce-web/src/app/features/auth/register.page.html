@@ -1,0 +1,78 @@
+<div class="mx-auto flex min-h-[70vh] max-w-6xl items-center justify-center px-4 py-10 sm:px-6">
+  <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <div class="mb-6 space-y-2">
+      <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Create account</h1>
+      <p class="text-sm text-slate-600">Register to shop, manage your cart, and track orders.</p>
+    </div>
+
+    <form class="space-y-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="block">
+        <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Full name</span>
+        <input
+          type="text"
+          autocomplete="name"
+          [formControl]="form.controls.fullName"
+          [attr.maxlength]="limits.fullNameMax"
+          class="h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+          [class.border-red-400]="controlInvalid('fullName')"
+        />
+        @if (controlInvalid('fullName')) {
+          <span class="mt-1 block text-xs text-red-700">Full name is required.</span>
+        }
+      </label>
+
+      <label class="block">
+        <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Email</span>
+        <input
+          type="email"
+          autocomplete="email"
+          [formControl]="form.controls.email"
+          [attr.maxlength]="limits.emailMax"
+          class="h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+          [class.border-red-400]="controlInvalid('email')"
+        />
+        @if (controlInvalid('email')) {
+          <span class="mt-1 block text-xs text-red-700">Enter a valid email address.</span>
+        }
+      </label>
+
+      <label class="block">
+        <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Password</span>
+        <input
+          type="password"
+          autocomplete="new-password"
+          [formControl]="form.controls.password"
+          [attr.maxlength]="limits.passwordMax"
+          class="h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+          [class.border-red-400]="controlInvalid('password')"
+        />
+        @if (controlInvalid('password')) {
+          <span class="mt-1 block text-xs text-red-700">{{ passwordHint() }}</span>
+        } @else {
+          <span class="mt-1 block text-xs text-slate-500">
+            At least {{ limits.passwordMin }} characters, with upper, lower, and a number.
+          </span>
+        }
+      </label>
+
+      @if (formError()) {
+        <p class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{{ formError() }}</p>
+      }
+
+      <app-ui-button type="submit" [fullWidth]="true" size="lg" [disabled]="submitting()">
+        {{ submitting() ? 'Creating account...' : 'Create account' }}
+      </app-ui-button>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-slate-600">
+      Already registered?
+      <a
+        routerLink="/login"
+        [queryParams]="returnUrl ? { returnUrl } : {}"
+        class="font-medium text-teal-700 hover:text-teal-900"
+      >
+        Sign in
+      </a>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,117 @@
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+  <div class="mb-8 space-y-2">
+    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">Shopping cart</h1>
+    <p class="text-sm text-slate-600">Review items before checkout.</p>
+  </div>
+
+  @if (loading()) {
+    <div class="flex justify-center py-16">
+      <app-ui-spinner label="Loading cart" size="lg" />
+    </div>
+  } @else if (!cart() || cart()!.items.length === 0) {
+    <app-ui-empty-state
+      title="Your cart is empty"
+      description="Browse products and add items to get started."
+      actionLabel="Browse products"
+      actionLink="/products"
+    />
+  } @else {
+    <div class="grid gap-8 lg:grid-cols-[1fr_320px]">
+      <div class="space-y-4">
+        @for (item of cart()!.items; track item.id) {
+          <article class="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+            <div class="h-24 w-24 shrink-0 overflow-hidden rounded-md bg-slate-100">
+              @if (item.imageUrl) {
+                <img [src]="item.imageUrl" [alt]="item.productName" class="h-full w-full object-cover" />
+              }
+            </div>
+
+            <div class="min-w-0 flex-1 space-y-1">
+              <a [routerLink]="['/products', item.productId]" class="font-semibold text-slate-900 hover:text-teal-800">
+                {{ item.productName }}
+              </a>
+              <p class="text-sm text-slate-600">{{ item.unitPrice | currency }} each</p>
+              <p class="text-xs text-slate-500">
+                Stock {{ item.stockQuantity }}
+                @if (!item.isProductActive) {
+                  <span class="ml-2 text-red-700">Inactive product</span>
+                }
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+                [disabled]="busyProductId() === item.productId"
+                (click)="decrease(item)"
+                aria-label="Decrease quantity"
+              >
+                <lucide-icon [img]="icons.Minus" [size]="16" />
+              </button>
+              <span class="w-8 text-center text-sm font-medium">{{ item.quantity }}</span>
+              <button
+                type="button"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+                [disabled]="busyProductId() === item.productId || item.quantity >= item.stockQuantity"
+                (click)="increase(item)"
+                aria-label="Increase quantity"
+              >
+                <lucide-icon [img]="icons.Plus" [size]="16" />
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+              <p class="font-semibold text-slate-900">{{ item.lineTotal | currency }}</p>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 text-sm text-red-700 hover:text-red-900 disabled:opacity-50"
+                [disabled]="busyProductId() === item.productId"
+                (click)="remove(item)"
+              >
+                <lucide-icon [img]="icons.Trash2" [size]="16" />
+                Remove
+              </button>
+            </div>
+          </article>
+        }
+
+        <div class="flex justify-end">
+          <app-ui-button variant="ghost" [disabled]="clearing()" (click)="askClear()">
+            Clear cart
+          </app-ui-button>
+        </div>
+      </div>
+
+      <aside class="h-fit rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-lg font-semibold text-slate-900">Order summary</h2>
+        <div class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal</span>
+            <span>{{ cart()!.total | currency }}</span>
+          </div>
+          <div class="flex justify-between border-t border-slate-200 pt-3 text-base font-semibold text-slate-900">
+            <span>Total</span>
+            <span>{{ cart()!.total | currency }}</span>
+          </div>
+        </div>
+        <a routerLink="/checkout" class="mt-5 block">
+          <app-ui-button [fullWidth]="true" size="lg">Proceed to checkout</app-ui-button>
+        </a>
+        <a routerLink="/products" class="mt-3 block text-center text-sm font-medium text-teal-700 hover:text-teal-900">
+          Continue shopping
+        </a>
+      </aside>
+    </div>
+  }
+</div>
+
+<app-ui-confirm-dialog
+  [open]="confirmClearOpen()"
+  title="Clear cart?"
+  message="This removes all items from your cart."
+  confirmLabel="Clear cart"
+  [danger]="true"
+  (confirmed)="confirmClear()"
+  (cancelled)="cancelClear()"
+/>

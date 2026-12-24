@@ -1,0 +1,218 @@
+@let msg = message();
+
+<div class="flex items-end gap-2" [class.flex-row-reverse]="msg.role === 'user'">
+  <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full" [class.bg-teal-700]="msg.role === 'user'"
+    [class.text-white]="msg.role === 'user'" [class.bg-slate-200]="msg.role === 'assistant'"
+    [class.text-slate-700]="msg.role === 'assistant'">
+    <lucide-icon [img]="msg.role === 'user' ? icons.UserRound : icons.Bot" [size]="14" />
+  </div>
+
+  <div class="max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm shadow-xs" [class.rounded-br-sm]="msg.role === 'user'"
+    [class.rounded-bl-sm]="msg.role === 'assistant'" [class.bg-teal-700]="msg.role === 'user' && msg.status !== 'error'"
+    [class.text-white]="msg.role === 'user'" [class.bg-red-600]="msg.role === 'user' && msg.status === 'error'"
+    [class.bg-white]="msg.role === 'assistant'" [class.text-slate-800]="msg.role === 'assistant'"
+    [class.border]="msg.role === 'assistant'" [class.border-slate-200]="msg.role === 'assistant' && msg.found !== false"
+    [class.border-amber-300]="msg.role === 'assistant' && msg.found === false">
+
+    @if (msg.role === 'assistant' && msg.mode === 'faq') {
+      <div class="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium"
+        [class.text-teal-800]="msg.found !== false" [class.text-amber-700]="msg.found === false">
+        <lucide-icon [img]="msg.found === false ? icons.CircleAlert : icons.BookOpen" [size]="12" />
+        @if (msg.found === false) {
+          <span>Not in the FAQ documents</span>
+        } @else {
+          <span>From the FAQ</span>
+        }
+      </div>
+    }
+
+    <p class="whitespace-pre-wrap break-words leading-relaxed">{{ msg.content }}</p>
+
+    @if (canDecideApproval()) {
+      <div class="mt-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-950">
+        <div class="mb-1.5 flex items-center gap-1.5 font-medium text-amber-900">
+          <lucide-icon [img]="icons.ShieldAlert" [size]="13" />
+          <span>Approval required</span>
+        </div>
+        @if (msg.approvalSummary) {
+          <p class="mb-2 leading-relaxed text-amber-900/90">{{ msg.approvalSummary }}</p>
+        }
+        <div class="mb-2 space-y-0.5 text-[11px] text-amber-800/80">
+          @if (msg.approvalActionType) {
+            <div>Action: {{ msg.approvalActionType }}</div>
+          }
+          @if (msg.approvalOrderId) {
+            <div>Order: {{ msg.approvalOrderId }}</div>
+          }
+          @if (msg.approvalExpiresAt) {
+            <div>Expires: {{ msg.approvalExpiresAt }}</div>
+          }
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Approve simulated action"
+            [disabled]="msg.approvalPending"
+            (click)="onApproval(true)"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-2.5 py-1.5 text-[11px] font-medium text-white transition hover:bg-teal-800 disabled:opacity-50"
+          >
+            <lucide-icon [img]="icons.Check" [size]="13" />
+            Approve
+          </button>
+          <button
+            type="button"
+            aria-label="Reject action"
+            [disabled]="msg.approvalPending"
+            (click)="onApproval(false)"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          >
+            <lucide-icon [img]="icons.X" [size]="13" />
+            Reject
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (msg.role === 'assistant' && msg.approvalDecision) {
+      <div class="mt-2 text-[11px] font-medium"
+        [class.text-teal-800]="msg.approvalDecision === 'approved'"
+        [class.text-slate-500]="msg.approvalDecision === 'rejected'">
+        @if (msg.approvalDecision === 'approved') {
+          Decision recorded: Approved (simulated)
+        } @else {
+          Decision recorded: Rejected
+        }
+      </div>
+    }
+
+    @let sources = msg.sources ?? [];
+    @if (msg.role === 'assistant' && msg.found !== false && sources.length > 0) {
+      <details class="mt-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+        <summary class="cursor-pointer font-medium text-teal-800">
+          Sources ({{ sources.length }})
+        </summary>
+        <ul class="mt-2 space-y-2">
+          @for (source of sources; track source.source_path + ':' + source.chunk_index) {
+            <li class="rounded-lg bg-white p-2 ring-1 ring-slate-200">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-slate-800">{{ source.source }}</span>
+                <span class="text-[10px] text-slate-400">match {{ source.score | number: '1.2-2' }}</span>
+              </div>
+              <p class="mt-0.5 text-[10px] text-slate-400">{{ source.source_path }}</p>
+              <p class="mt-1 whitespace-pre-wrap break-words leading-relaxed text-slate-600">{{ plainExcerpt(source.excerpt) }}</p>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+
+    <div class="mt-1 flex items-center gap-2 text-[11px]" [class.justify-end]="msg.role === 'user'"
+      [class.text-teal-100]="msg.role === 'user' && msg.status !== 'error'"
+      [class.text-red-100]="msg.role === 'user' && msg.status === 'error'"
+      [class.text-slate-400]="msg.role === 'assistant'">
+      <span>{{ msg.timestamp | date: 'shortTime' }}</span>
+      @if (msg.role === 'assistant' && msg.responseTime != null) {
+        <span>&middot; {{ msg.responseTime | number: '1.2-2' }}s</span>
+      }
+      @if (msg.status === 'error') {
+      <span>&middot; Failed to send</span>
+      }
+      @if (msg.role === 'assistant' && msg.feedbackRating) {
+        <span class="text-teal-700">
+          &middot; Thanks for the feedback
+        </span>
+      }
+    </div>
+
+    @if (hasMetrics()) {
+      @let metrics = msg.metrics!;
+      <details class="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-600">
+        <summary class="cursor-pointer font-medium text-slate-500">Timing &amp; tokens</summary>
+        <div class="mt-1.5 space-y-1">
+          @if (metrics.route) {
+            <div>Route: {{ metrics.route }}</div>
+          }
+          @if (metrics.tokens_complete && metrics.tokens?.total != null) {
+            <div>
+              Tokens: {{ metrics.tokens?.prompt ?? '—' }} prompt /
+              {{ metrics.tokens?.completion ?? '—' }} completion /
+              {{ metrics.tokens?.total }} total
+              @if (metrics.tokens?.source) {
+                <span>({{ metrics.tokens?.source }})</span>
+              }
+            </div>
+          } @else {
+            <div>Tokens: incomplete or unavailable</div>
+          }
+          @if ((metrics.model_calls ?? 0) > 0) {
+            <div>Model calls: {{ metrics.model_calls }}</div>
+          }
+          @if (metrics.calls?.length) {
+            <div>
+              Roles:
+              @for (call of metrics.calls; track $index; let last = $last) {
+                <span>{{ call.role }}@if (call.model) { ({{ call.model }})}@if (!last) {, }</span>
+              }
+            </div>
+          }
+          @if (metrics.rag?.retrieval_strategy) {
+            <div>
+              RAG: {{ metrics.rag?.retrieval_strategy }}
+              @if (metrics.rag?.chunks_selected != null) {
+                · {{ metrics.rag?.chunks_selected }} chunk(s)
+              }
+              @if (metrics.rag?.citation_status) {
+                · citations {{ metrics.rag?.citation_status }}
+              }
+            </div>
+          }
+          @if (metrics.mcp?.tools?.length) {
+            <div>
+              MCP:
+              @for (tool of metrics.mcp?.tools; track tool.name + tool.outcome; let last = $last) {
+                <span>{{ tool.name }} ({{ tool.outcome }})@if (!last) {, }</span>
+              }
+            </div>
+          }
+          @if (metrics.agent?.plan_status) {
+            <div>
+              Agent plan: {{ metrics.agent?.plan_status }}
+              @if (metrics.agent?.task_count != null) {
+                · {{ metrics.agent?.task_count }} task(s)
+              }
+            </div>
+          }
+          @for (stage of stageEntries(metrics); track stage.name) {
+            <div>{{ stage.name }}: {{ stage.ms | number: '1.0-0' }} ms</div>
+          }
+        </div>
+      </details>
+    }
+
+    @if (canRate()) {
+      <div class="mt-2 flex items-center gap-1.5">
+        <span class="text-[10px] font-medium uppercase tracking-wide text-slate-400">Was this helpful?</span>
+        <button
+          type="button"
+          title="Helpful"
+          aria-label="Mark answer as helpful"
+          [disabled]="msg.feedbackPending"
+          (click)="onRate('up')"
+          class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 disabled:opacity-50"
+        >
+          <lucide-icon [img]="icons.ThumbsUp" [size]="14" />
+        </button>
+        <button
+          type="button"
+          title="Not helpful"
+          aria-label="Mark answer as not helpful"
+          [disabled]="msg.feedbackPending"
+          (click)="onRate('down')"
+          class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800 disabled:opacity-50"
+        >
+          <lucide-icon [img]="icons.ThumbsDown" [size]="14" />
+        </button>
+      </div>
+    }
+  </div>
+</div>

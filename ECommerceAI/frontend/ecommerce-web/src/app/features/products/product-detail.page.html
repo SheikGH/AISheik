@@ -1,0 +1,94 @@
+<div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+  <a routerLink="/products" class="text-sm font-medium text-teal-700 hover:text-teal-900">← Back to products</a>
+
+  @if (loading()) {
+    <div class="flex justify-center py-20">
+      <app-ui-spinner label="Loading product" size="lg" />
+    </div>
+  } @else if (error() || !product()) {
+    <div class="mt-8">
+      <app-ui-empty-state
+        title="Product unavailable"
+        [description]="error() || 'This product could not be found.'"
+        actionLabel="Browse products"
+        actionLink="/products"
+      />
+    </div>
+  } @else {
+    <div class="mt-6 grid gap-8 lg:grid-cols-2">
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+        @if (product()!.imageUrl) {
+          <img
+            [src]="product()!.imageUrl!"
+            [alt]="product()!.name"
+            loading="eager"
+            referrerpolicy="no-referrer"
+            class="aspect-square w-full object-cover"
+          />
+        } @else {
+          <div class="flex aspect-square items-center justify-center text-slate-400">No image available</div>
+        }
+      </div>
+
+      <div class="space-y-5">
+        @if (product()!.categoryName) {
+          <a
+            [routerLink]="['/categories', product()!.categoryId]"
+            class="text-xs font-semibold tracking-wide text-teal-700 uppercase hover:text-teal-900"
+          >
+            {{ product()!.categoryName }}
+          </a>
+        }
+
+        <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{{ product()!.name }}</h1>
+        <p class="text-3xl font-semibold text-slate-900">{{ product()!.price | currency }}</p>
+
+        <div class="space-y-2 text-sm text-slate-600">
+          <p>
+            Stock:
+            <span class="font-medium text-slate-900">{{ product()!.stockQuantity }}</span>
+          </p>
+          <p>
+            Status:
+            <span class="font-medium text-slate-900">{{ product()!.isActive ? 'Available' : 'Inactive' }}</span>
+          </p>
+        </div>
+
+        <p class="text-base leading-7 text-slate-700">
+          {{ product()!.description || 'No description provided for this product.' }}
+        </p>
+
+        <div class="flex flex-wrap items-end gap-3 pt-2">
+          <label class="block">
+            <span class="mb-1.5 block text-xs font-medium tracking-wide text-slate-500 uppercase">Quantity</span>
+            <input
+              type="number"
+              min="1"
+              [max]="product()!.stockQuantity"
+              [formControl]="quantityControl"
+              class="h-11 w-24 rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+            />
+          </label>
+
+          <app-ui-button
+            size="lg"
+            [disabled]="adding() || !product()!.isActive || product()!.stockQuantity < 1"
+            (click)="addToCart()"
+          >
+            {{
+              !isAuthenticated()
+                ? 'Sign in to add to cart'
+                : adding()
+                  ? 'Adding...'
+                  : 'Add to cart'
+            }}
+          </app-ui-button>
+
+          <a routerLink="/products">
+            <app-ui-button variant="secondary" size="lg">Continue shopping</app-ui-button>
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,137 @@
+# Private Compose stack. Windows can open only https://localhost:8443.
+# Secrets come from an untracked env file:
+#   docker compose --env-file deploy/env/staging.env -f deploy/compose.yaml up
+# ECOMMERCE_MIGRATOR_PASSWORD is passed only to the one-shot migrate job.
+
+name: ecommerce
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: frontend/ecommerce-web/Dockerfile
+    image: ecommerce-web
+    ports:
+      - "127.0.0.1:8443:443"
+    networks:
+      private:
+        ipv4_address: 172.30.10.10
+    volumes:
+      - caddy:/data
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    image: ecommerce-api
+    networks:
+      - private
+    expose:
+      - "8080"
+    depends_on:
+      - ai
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ECOMMERCE_ENVIRONMENT:-Staging}
+      DisableHttpsRedirection: "true"
+      ConnectionStrings__DefaultConnection: Server=host.docker.internal,14333;Database=ECommerceAI_Docker;User Id=ecommerce_app;Password=${ECOMMERCE_APP_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=true
+      Jwt__Key: ${JWT_KEY}
+      InternalAiJwt__Key: ${INTERNAL_AI_JWT_KEY}
+      AiService__BaseUrl: http://ai:8001
+      ForwardedHeaders__Enabled: "true"
+      ForwardedHeaders__KnownProxy: 172.30.10.10
+
+  ai:
+    build:
+      context: ..
+      dockerfile: ai-service/Dockerfile
+    image: ecommerce-ai
+    networks:
+      - private
+    expose:
+      - "8001"
+    environment:
+      CHROMA_DIR: /data/chroma
+      LANGGRAPH_CHECKPOINT_BACKEND: sqlite
+      LANGGRAPH_CHECKPOINT_SQLITE_PATH: /data/checkpoints/langgraph.sqlite
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      # Baseline roles. AGENT_PLANNER_MODEL stays unset and follows the router.
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      LANGGRAPH_ROUTER_MODEL: ${LANGGRAPH_ROUTER_MODEL:-qwen2.5:7b}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+      BACKEND_API_BASE_URL: http://api:8080
+      AI_ENVIRONMENT: ${AI_ENVIRONMENT:-production}
+      INTERNAL_AI_JWT_ISSUER: ECommerceAI.Backend
+      INTERNAL_AI_JWT_AUDIENCE: ECommerceAI.AiService
+      INTERNAL_AI_JWT_KEY: ${INTERNAL_AI_JWT_KEY}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-ECommerceAI-Production}
+      AGENT_TOOL_EXECUTION_ENABLED: "false"
+      AGENT_HITL_ENABLED: "false"
+      AGENT_LIVE_WRITES_ENABLED: "false"
+    volumes:
+      - chroma:/data/chroma
+      - checkpoints:/data/checkpoints
+
+  migrate:
+    image: ecommerce-api
+    profiles: ["migrate"]
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    networks:
+      - private
+    restart: "no"
+    entrypoint: ["dotnet", "ECommerce.API.dll", "--migrate-docker"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ECOMMERCE_ENVIRONMENT:-Staging}
+      ConnectionStrings__DefaultConnection: Server=host.docker.internal,14333;Database=ECommerceAI_Docker;User Id=ecommerce_migrator;Password=${ECOMMERCE_MIGRATOR_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=true
+
+  bootstrap-admin:
+    image: ecommerce-api
+    profiles: ["bootstrap-admin"]
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    networks:
+      - private
+    restart: "no"
+    entrypoint: ["dotnet", "ECommerce.API.dll", "--bootstrap-admin"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ECOMMERCE_ENVIRONMENT:-Staging}
+      ConnectionStrings__DefaultConnection: Server=host.docker.internal,14333;Database=ECommerceAI_Docker;User Id=ecommerce_app;Password=${ECOMMERCE_APP_PASSWORD};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=true
+      SeedAdmin__Email: ${SEED_ADMIN_EMAIL}
+      SeedAdmin__Password: ${SEED_ADMIN_PASSWORD}
+      SeedAdmin__FullName: ${SEED_ADMIN_FULL_NAME:-Store Admin}
+
+  ingest:
+    image: ecommerce-ai
+    profiles: ["ingest"]
+    build:
+      context: ..
+      dockerfile: ai-service/Dockerfile
+    networks:
+      - private
+    restart: "no"
+    entrypoint: ["python", "-m", "scripts.ingest_faq"]
+    environment:
+      CHROMA_DIR: /data/chroma
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+      KNOWLEDGE_DIR: /app/ai-resources
+    volumes:
+      - chroma:/data/chroma
+
+networks:
+  private:
+    name: ecommerce_private
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+
+volumes:
+  chroma:
+  checkpoints:
+  caddy:

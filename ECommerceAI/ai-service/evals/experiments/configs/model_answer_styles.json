@@ -1,0 +1,30 @@
+{
+  "name": "model_answer_styles",
+  "description": "Compare two answer-model fixture styles on rag_dev (simulates llama3.2:3b vs a more concise model). Live model swaps are optional via --live later.",
+  "dataset": "rag_dev",
+  "compare": "model",
+  "metric_keys": ["answer_correctness", "answer_faithfulness", "source_attribution", "retrieval_relevance"],
+  "variants": [
+    {
+      "id": "model_llama32_fixture",
+      "label": "llama3.2:3b-style fixture answers",
+      "kind": "model",
+      "fixture_file": "model_llama32_rag.jsonl",
+      "settings": {
+        "ollama_model": "llama3.2:3b",
+        "temperature": 0.2
+      }
+    },
+    {
+      "id": "model_concise_fixture",
+      "label": "Concise-model fixture answers",
+      "kind": "model",
+      "fixture_file": "model_concise_rag.jsonl",
+      "settings": {
+        "ollama_model": "concise-sim",
+        "temperature": 0.1,
+        "notes": "Intentionally shorter answers to show metric differences."
+      }
+    }
+  ]
+}
